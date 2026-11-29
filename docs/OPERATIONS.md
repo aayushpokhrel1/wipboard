@@ -11,7 +11,7 @@ wipboard                      # then this works anywhere
 ## Verify
 
 ```bash
-python -m pytest              # 67 tests, the whole suite
+python -m pytest              # 68 tests, the whole suite
 ```
 
 **pytest is required.** `python test_wipboard.py` runs nothing and exits 0, because the tests
@@ -385,11 +385,13 @@ Two fixes, both verified on 2026-11-07:
    the script with no venv at all:
 
 ```bat
-"C:\Python314\python.exe" "C:\path\to\whereami\wipboard.py" push >> "%LOCALAPPDATA%\Temp\wipboard-push.log" 2>&1
+"C:\Python314\python.exe" "C:\path\to\wipboard\wipboard.py" push >> "%LOCALAPPDATA%\Temp\wipboard-push.log" 2>&1
 ```
 
    Put that in a `.cmd` and point the task at the file. This ties the scheduled push to the
-   checkout, which is the trade. Put the command in a file rather than in the task's argument
+   checkout, which is the trade: rename or move the repo and every run fails quietly while the
+   dashboard just ages. Renaming `whereami` to `wipboard` froze it for weeks; the page's age
+   header and `LastTaskResult` 2 were the only signs. Put the command in a file rather than in the task's argument
    string either way: nested quotes in a Task Scheduler `cmd.exe /c` argument fail as
    **"The system cannot find the path specified"**, which names neither the path nor the
    quoting and sends you hunting for a missing file that is not missing.
@@ -485,3 +487,6 @@ board, since every push is a full snapshot rather than a delta.
   bump it shows up as `wipboard push` failing with **HTTP 400** against a Worker you just
   deployed: the Worker is current, the CLI on `PATH` is not, and it is still sending the old
   version. Reinstall before you go looking at the Worker. Hit on 2026-11-04 with v1 to v2.
+- **`uv tool install --force` can fail with "Access is denied"** removing the tool's
+  `Scripts` folder when the tool was installed from inside the Claude app (the MSIX
+  redirection above). `uv tool uninstall wipboard` then a plain install works.

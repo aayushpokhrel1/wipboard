@@ -741,6 +741,19 @@ def test_no_service_token_configured_is_not_an_error(
     assert wipboard.access_config() is None
 
 
+def test_readme_links_are_absolute() -> None:
+    """Catches a relative link in the README, which is also the PyPI page.
+
+    A relative docs/ link renders on pypi.org and then 404s. 0.1.0 nearly shipped
+    with three of them.
+    """
+    import re
+
+    readme = (Path(__file__).resolve().parent / "README.md").read_text(encoding="utf-8")
+    relative = re.findall(r"\]\((?!https?://|#)([^)]+)\)", readme)
+    assert not relative, f"README links must be absolute for PyPI: {relative}"
+
+
 def test_documented_test_counts_match_reality() -> None:
     """Catches the docs stating a test count that stopped being true.
 

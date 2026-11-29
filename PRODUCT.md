@@ -14,8 +14,8 @@ beyond the table it prints, whose column rules live in the code that prints them
 
 A solo developer or a small team with more repos than attention, working locally, who would
 rather run one command than maintain a board. Confirmed on 2026-10-26: the intended audience
-is **strangers installing from PyPI**, not only the author. The one-line install, the README
-and the pre-release status are a real distribution commitment, so when a stranger's needs and
+is **strangers installing from PyPI**, not only the author. The one-line install from PyPI and
+the README are a real distribution commitment, so when a stranger's needs and
 the author's convenience conflict, the stranger wins.
 
 Not for project management, not for teams tracking each other's work, not for anything with
@@ -127,8 +127,8 @@ revisit.
   because a number in a second document rots silently.
 - Specs for both builds in `docs/superpowers/specs/`.
 
-**Absences future work must not fabricate:** not published to PyPI (version 0.1.0,
-pre-release). No users, no testimonials, no adoption numbers, no benchmarks, no press. The
+**Absences future work must not fabricate:** it is on PyPI, but nobody else is known to use
+it. No users, no testimonials, no adoption numbers, no benchmarks, no press. The
 author's own board is the only usage data that exists, and its project count is current state
 that belongs in the handover, not here.
 
