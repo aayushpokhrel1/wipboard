@@ -25,14 +25,18 @@ The suite builds throwaway git repos in a temp directory and commits to them, so
 
 ## Release
 
-PyPI, when the tool is ready to publish:
+Published on PyPI as [`wipboard`](https://pypi.org/project/wipboard/). To release:
 
 ```bash
 uv build
+uvx twine check dist/*        # the README is the PyPI page: catch a render failure first
 uv publish                    # needs a PyPI token in UV_PUBLISH_TOKEN
 ```
 
-Bump `version` in `pyproject.toml` first. Tag the commit to match.
+Bump `version` in `pyproject.toml` first (PyPI refuses a version it has seen, even a deleted
+one), clear `dist/` so an old wheel is not uploaded with the new one, and tag the commit
+`vX.Y.Z` to match. The README is the PyPI long description, so its links must be absolute:
+a relative `docs/...` link renders, then 404s on pypi.org.
 
 ## Make the board unavoidable
 

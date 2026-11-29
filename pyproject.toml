@@ -8,15 +8,24 @@ license = { text = "MIT" }
 authors = [{ name = "Aayush Pokhrel" }]
 keywords = ["git", "projects", "cli", "dashboard", "productivity"]
 classifiers = [
+  "Development Status :: 4 - Beta",
   "Environment :: Console",
+  "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "Topic :: Software Development :: Version Control :: Git",
 ]
 dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/aayushpokhrel1/wipboard"
+Repository = "https://github.com/aayushpokhrel1/wipboard"
+Issues = "https://github.com/aayushpokhrel1/wipboard/issues"
 
 [project.scripts]
 wipboard = "wipboard:main"
