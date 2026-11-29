@@ -1096,8 +1096,16 @@ def cmd_set(store: dict, project: str, stage: str, note: str | None) -> int:
     return 0
 
 
-def cmd_md(store: dict, target: str) -> int:
+def cmd_md(store: dict, target: str, only: list[str] | None = None) -> int:
     rows = build_rows(store, utc_now())
+    if only:
+        # Exact names, and an unknown one is an error: this export can be public,
+        # and a typo must not quietly drop a repo from it.
+        unknown = sorted(set(only) - {row.name for row in rows})
+        if unknown:
+            print(f"Unknown project(s): {', '.join(unknown)}", file=sys.stderr)
+            return 2
+        rows = [row for row in rows if row.name in only]
     out = Path(target)
     out.write_text(render_md(rows) + "\n", encoding="utf-8")
     print(out)
@@ -1309,6 +1317,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     md = sub.add_parser("md", help="write the board as a markdown table")
     md.add_argument("file")
+    md.add_argument(
+        "--only", action="append", metavar="NAME", help="limit to this project (repeatable)"
+    )
 
     sub.add_parser("push", help="post the board to the dashboard Worker")
 
@@ -1338,7 +1349,7 @@ def main(argv: list[str] | None = None) -> int:
         if command == "set":
             return cmd_set(store, args.project, args.stage, args.note)
         if command == "md":
-            return cmd_md(store, args.file)
+            return cmd_md(store, args.file, args.only)
         if command == "push":
             return cmd_push(store)
     except StoreError as exc:

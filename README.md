@@ -40,6 +40,7 @@ wipboard init ~/code            # register a folder of repos, discover them one 
 wipboard                        # the board, stalest first
 wipboard set Budgerr spec --note "waiting on an API key"
 wipboard md PROJECTS.md         # write a markdown board for GitHub or your phone
+wipboard md PUBLIC.md --only wipboard --only Budgerr   # just these projects
 ```
 
 Stages are fixed: `idea spec building testing shipped parked`. The freeform `--note` holds

@@ -205,6 +205,27 @@ def test_set_stamps_stage_set_at(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     assert abs((wipboard.utc_now() - stamped).total_seconds()) < 60
 
 
+def test_md_only_limits_rows_and_refuses_unknown_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Catches the public export leaking a private project, or a typo silently dropping one."""
+    store_file = tmp_path / "projects.json"
+    monkeypatch.setattr(wipboard, "store_path", lambda: store_file)
+    root = tmp_path / "root"
+    (root / "Public").mkdir(parents=True)
+    (root / "Private").mkdir()
+    store_file.write_text(json.dumps(_store(root, {"Public": {"stage": "shipped"}, "Private": {"stage": "idea"}})))
+    out = tmp_path / "board.md"
+
+    assert wipboard.main(["md", str(out), "--only", "Public"]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert "| Public |" in text and "Private" not in text
+
+    out.unlink()
+    assert wipboard.main(["md", str(out), "--only", "Public", "--only", "Pubic"]) == 2
+    assert not out.exists()
+
+
 def test_init_persists_the_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Catches a mutating command printing success without writing the store."""
     store_file = tmp_path / "projects.json"
