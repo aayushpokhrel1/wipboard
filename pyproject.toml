@@ -4,14 +4,14 @@ version = "0.1.0"
 description = "A board for the repos you forgot about. Derives project state from git instead of asking you to type it."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 authors = [{ name = "Aayush Pokhrel" }]
 keywords = ["git", "projects", "cli", "dashboard", "productivity"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
+  "License :: OSI Approved :: Apache Software License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",

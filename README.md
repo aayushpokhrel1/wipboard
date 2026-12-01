@@ -1,6 +1,6 @@
 # wipboard
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/aayushpokhrel1/wipboard/blob/main/LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/aayushpokhrel1/wipboard/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 ![CLI dependencies: none](https://img.shields.io/badge/CLI%20dependencies-0-brightgreen.svg)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6E56CF.svg)](#use)
@@ -124,4 +124,4 @@ prints the board every time you open a session.
 
 ## Licence
 
-MIT.
+Apache 2.0. Copyright © 2026 Enamel Vault LLC.
