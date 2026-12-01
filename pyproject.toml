@@ -38,4 +38,4 @@ build-backend = "hatchling.build"
 only-include = ["wipboard.py"]
 
 [tool.hatch.build.targets.sdist]
-include = ["wipboard.py", "README.md", "LICENSE", "pyproject.toml"]
+include = ["wipboard.py", "README.md", "LICENSE", "NOTICE", "pyproject.toml"]
