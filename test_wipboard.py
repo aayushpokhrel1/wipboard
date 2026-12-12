@@ -1307,3 +1307,88 @@ def test_recent_can_carry_more_than_five_commits(tmp_path: Path) -> None:
 
     assert len(info["recent"]) == 8
     assert info["recent"][0]["subject"] == "c7"
+
+
+def test_phase_contract_lines() -> None:
+    """Catches the ## Phase grammar drifting from the contract it shares.
+
+    delegation-pipeline's `delegate advise` owns this grammar. wipboard parses
+    it separately on purpose, so these are the same lines both sides test.
+    """
+    assert wipboard.parse_phase_line(
+        "building (since 2026-11-20): kitchen sign-off flow"
+    ) == ("building", datetime(2026, 11, 20))
+    assert wipboard.parse_phase_line("shipped (since 2026-10-01)") is not None
+    assert wipboard.parse_phase_line("Building (since 2026-11-20)")[0] == "building"
+    # A word outside STAGES is no phase, and so is a line with no date at all.
+    assert wipboard.parse_phase_line("deploying (since 2026-11-20)") is None
+    assert wipboard.parse_phase_line("building") is None
+
+
+def test_phase_line_overrides_store(tmp_path: Path) -> None:
+    """Catches the stored stage winning over a phase the folder declares."""
+    now = wipboard.utc_now()
+    root = tmp_path / "root"
+    make_repo(root / "Alpha")
+    (root / "Alpha" / "CLAUDE.md").write_text(
+        "# P\n\n## Phase\ntesting (since 2026-11-20)\n", encoding="utf-8"
+    )
+    store = _store(
+        root,
+        {
+            "Alpha": {
+                "stage": "idea",
+                "note": "",
+                "stage_set_at": (now - timedelta(days=2)).isoformat(),
+            },
+        },
+    )
+
+    row = {row.name: row for row in wipboard.build_rows(store, now)}["Alpha"]
+
+    assert row.stage == "testing"
+    assert row.stage_set_at == datetime(2026, 11, 20)
+    assert row.stage_source == "CLAUDE.md"
+
+
+def test_invalid_phase_line_falls_back_to_store(tmp_path: Path) -> None:
+    """Catches an unknown phase word being taken as a stage anyway."""
+    now = wipboard.utc_now()
+    root = tmp_path / "root"
+    make_repo(root / "Alpha")
+    (root / "Alpha" / "CLAUDE.md").write_text(
+        "# P\n\n## Phase\ndeploying (since 2026-11-20)\n", encoding="utf-8"
+    )
+    store = _store(
+        root,
+        {
+            "Alpha": {
+                "stage": "idea",
+                "note": "",
+                "stage_set_at": (now - timedelta(days=2)).isoformat(),
+            },
+        },
+    )
+
+    row = {row.name: row for row in wipboard.build_rows(store, now)}["Alpha"]
+
+    assert row.stage == "idea"
+    assert row.stage_source == "store"
+
+
+def test_set_warns_when_claude_md_wins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Catches a set that looks like it worked while the folder overrides it."""
+    store_file = tmp_path / "projects.json"
+    monkeypatch.setattr(wipboard, "store_path", lambda: store_file)
+    root = tmp_path / "root"
+    (root / "Alpha").mkdir(parents=True)
+    (root / "Alpha" / "CLAUDE.md").write_text(
+        "# P\n\n## Phase\nbuilding (since 2026-11-20)\n", encoding="utf-8"
+    )
+    store = _store(root, {"Alpha": {"stage": "idea", "note": "", "stage_set_at": None}})
+    store_file.write_text(json.dumps(store), encoding="utf-8")
+
+    assert wipboard.cmd_set(store, "Alpha", "shipped", None) == 0
+    assert "CLAUDE.md declares a phase, and it wins" in capsys.readouterr().err

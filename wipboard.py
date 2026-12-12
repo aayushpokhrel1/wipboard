@@ -92,6 +92,9 @@ class Row:
     # The one thing git cannot tell us, and so the one thing stored. Appended
     # by cmd_set, never rewritten.
     stage_history: list[dict] = field(default_factory=list)
+    # Where the stage came from: "store" or "CLAUDE.md". A project whose folder
+    # declares a ## Phase line is read from there, and that wins.
+    stage_source: str = "store"
 
 
 def store_path() -> Path:
@@ -583,6 +586,55 @@ def _parse_stage_set_at(raw: object) -> datetime | None:
     return parsed
 
 
+# The ## Phase grammar is a contract owned by delegation-pipeline's
+# `delegate advise`. wipboard has its own parser on purpose (never copy code
+# across repos) and tests it against the same contract lines.
+_PHASE_LINE = re.compile(
+    r"^\s*([A-Za-z]+)\s*\(since\s+(\d{4}-\d{2}-\d{2})\)\s*(?::\s*(.*))?$"
+)
+
+
+def parse_phase_line(line: str) -> tuple[str, datetime] | None:
+    """(stage, since) from a ## Phase line, or None when it is not one.
+
+    The date is a naive datetime at 00:00, because every timestamp in this
+    module is naive UTC and mixing in an aware one raises on comparison.
+    """
+    match = _PHASE_LINE.match(line)
+    if match is None:
+        return None
+    word = match.group(1).lower()
+    if word not in STAGES:
+        return None
+    try:
+        since = datetime.strptime(match.group(2), "%Y-%m-%d")
+    except ValueError:
+        return None
+    return (word, since)
+
+
+def read_phase(folder: Path) -> tuple[str, datetime] | None:
+    """The phase a project's CLAUDE.md declares, or None when it declares none."""
+    try:
+        text = (folder / "CLAUDE.md").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip().lower() != "## phase":
+            continue
+        for following in lines[index + 1:]:
+            if not following.strip():
+                continue
+            # A heading right after the Phase heading means the section is
+            # empty, not that the heading is the phase.
+            if following.lstrip().startswith("#"):
+                return None
+            return parse_phase_line(following)
+        return None
+    return None
+
+
 def _stage_history(entry: dict) -> list[dict]:
     """The stored stage trail, as a list of {"stage", "at"} dicts.
 
@@ -676,6 +728,15 @@ def build_rows(store: dict, now: datetime) -> list[Row]:
         stage_set_at = _parse_stage_set_at(entry.get("stage_set_at"))
         folder = _find_project_dir(name, roots)
         missing = folder is None
+        # A declared phase wins over the stored one, and it is applied BEFORE
+        # _flags_for so the "!" and stuck flags are measured from the declared
+        # date rather than from a store entry the folder has overridden.
+        stage_source = "store"
+        if folder is not None:
+            phase = read_phase(folder)
+            if phase is not None:
+                stage, stage_set_at = phase
+                stage_source = "CLAUDE.md"
         info = project_git_info(folder, now) if folder is not None else None
         has_git = info is not None
         # A missing project has no folder to read, so it answers nothing rather
@@ -700,6 +761,7 @@ def build_rows(store: dict, now: datetime) -> list[Row]:
                 weeks=info["weeks"] if info else [],
                 first_commit=info["first_commit"] if info else None,
                 stage_history=_stage_history(entry),
+                stage_source=stage_source,
             )
         )
 
@@ -981,6 +1043,8 @@ def render_project(row: Row, now: datetime) -> str:
     sections: list[list[str]] = []
 
     head = [f"{row.name}  {row.stage}  {human_age(row.last_commit, now)}"]
+    if row.stage_source == "CLAUDE.md":
+        head[0] += " (from CLAUDE.md)"
     where = row.branch if row.has_git else "no git"
     second = "  ".join(part for part in (where, "  ".join(row.flags)) if part)
     if second:
@@ -1093,6 +1157,16 @@ def cmd_set(store: dict, project: str, stage: str, note: str | None) -> int:
     store["projects"] = projects
     save_store(store_path(), store)
     print(f"{project}: {stage} ({entry['stage_set_at']})")
+    # The write above is kept: the store is still the record. But a folder that
+    # declares a phase will not show this stage, so say so rather than letting
+    # the next `show` look like the set was lost.
+    folder = _find_project_dir(project, [str(r) for r in store.get("roots", [])])
+    if folder is not None and read_phase(folder) is not None:
+        print(
+            f"{project}: CLAUDE.md declares a phase, and it wins. "
+            "Edit its ## Phase line instead.",
+            file=sys.stderr,
+        )
     return 0
 
 
