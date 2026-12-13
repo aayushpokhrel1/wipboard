@@ -195,3 +195,14 @@ entire value of the page.
 - **Remote providers (GitHub issues, PR counts, CI status).** Needs network, auth, and rate
   limits for information that does not change which project you pick up today.
 - **`remove` and `rename` commands.** `init` rescans, and the store is readable JSON.
+- **A daily digest built into the tool.** Asked for on 2026-12-12 ("daily updates on where
+  each project is at"). It is met outside the repo instead: a scheduled Claude Code task reads
+  `wipboard` and the last day of `git log` each morning and writes a short brief. Building it
+  in would mean either a plain diff (the board already is one) or a delivery channel: SMTP
+  credentials in a stdlib CLI, or a cron plus an email service on the Worker. Revisit if the
+  summary needs to reach a phone without the desktop app open.
+- **Folding worktrees into their main repo.** Discovery is one level deep, so a worktree or
+  second clone checked out beside its repo (seen 2026-12-12 with `Danphe-Games-himal-p2`)
+  shows as its own project and repeats the main repo's commits. Detecting it is one
+  `git rev-parse --git-common-dir` per folder; deferred because it was a short-lived checkout
+  and the daily brief already merges the pair when it reports.
