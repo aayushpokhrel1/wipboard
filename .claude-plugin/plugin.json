@@ -1,7 +1,7 @@
 {
   "name": "wipboard",
   "description": "Read and update the wipboard project board from inside a Claude Code session.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "Aayush Pokhrel" },
   "homepage": "https://github.com/aayushpokhrel1/wipboard"
 }

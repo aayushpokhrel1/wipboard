@@ -1,6 +1,6 @@
 [project]
 name = "wipboard"
-version = "0.1.0"
+version = "0.1.1"
 description = "A board for the repos you forgot about. Derives project state from git instead of asking you to type it."
 readme = "README.md"
 requires-python = ">=3.11"
