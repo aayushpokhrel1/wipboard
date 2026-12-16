@@ -62,7 +62,7 @@ PUSH_TIMEOUT = 10
 # integrity check bans outright: the push comes back 403 with error code 1010,
 # from the edge, before the Worker ever sees the bearer token. Any descriptive
 # agent passes. Do not remove this and do not let it fall back to the default.
-USER_AGENT = "wipboard/0.1.1 (+https://github.com/aayushpokhrel1/wipboard)"
+USER_AGENT = "wipboard/0.1.1 (+https://github.com/enamelvault/wipboard)"
 
 # The config file is user level, next to the store, and holds a bearer token.
 CONFIG_RELATIVE = (".config", "wipboard", "config.json")

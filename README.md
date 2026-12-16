@@ -1,6 +1,6 @@
 # wipboard
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/aayushpokhrel1/wipboard/blob/main/LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/enamelvault/wipboard/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 ![CLI dependencies: none](https://img.shields.io/badge/CLI%20dependencies-0-brightgreen.svg)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-6E56CF.svg)](#use)
@@ -12,7 +12,7 @@ Branch, last commit, uncommitted work, unpushed commits: all derived on every ru
 board physically cannot be stale about activity. The only thing you ever type is the one
 field a machine cannot infer, which cycle a project is in.
 
-<img src="https://raw.githubusercontent.com/aayushpokhrel1/wipboard/main/docs/board.svg" alt="wipboard printing a board of eight projects, each with a stage, how long ago it was last committed to, and flags for suspect, stuck, uncommitted and unpushed work" width="717">
+<img src="https://raw.githubusercontent.com/enamelvault/wipboard/main/docs/board.svg" alt="wipboard printing a board of eight projects, each with a stage, how long ago it was last committed to, and flags for suspect, stuck, uncommitted and unpushed work" width="717">
 
 *Real output from throwaway repos, not a mockup. Regenerate with*
 *`python scripts/demo_board.py | python scripts/board_svg.py > docs/board.svg`.*
@@ -26,7 +26,7 @@ uv tool install wipboard        # or: pipx install wipboard
 From source:
 
 ```bash
-git clone https://github.com/aayushpokhrel1/wipboard && cd wipboard && uv tool install .
+git clone https://github.com/enamelvault/wipboard && cd wipboard && uv tool install .
 ```
 
 Python 3.11+. The CLI has no dependencies, standard library only. (The optional Worker in
@@ -71,7 +71,7 @@ behind a drawer, any uncommitted paths, and a history section with a weekly comm
 spanning the project's own life and the trail of its stage changes.
 
 Push from your `post-commit` hook and it updates on every commit in any repo. Deployment,
-the token, and access control are in [docs/OPERATIONS.md](https://github.com/aayushpokhrel1/wipboard/blob/main/docs/OPERATIONS.md). Nothing in the
+the token, and access control are in [docs/OPERATIONS.md](https://github.com/enamelvault/wipboard/blob/main/docs/OPERATIONS.md). Nothing in the
 CLI needs it, and nothing is sent anywhere until you configure an endpoint.
 
 **Two ways to keep it private.** The board is your whole project list, so the Worker refuses
@@ -107,7 +107,7 @@ alias projects=wipboard
 ```
 
 Claude Code users: the repo is also a plugin, so `/wipboard` reads and updates the board
-mid-conversation. See [docs/OPERATIONS.md](https://github.com/aayushpokhrel1/wipboard/blob/main/docs/OPERATIONS.md) for a `SessionStart` hook that
+mid-conversation. See [docs/OPERATIONS.md](https://github.com/enamelvault/wipboard/blob/main/docs/OPERATIONS.md) for a `SessionStart` hook that
 prints the board every time you open a session.
 
 ## Where things are written down

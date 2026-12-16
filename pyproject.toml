@@ -23,9 +23,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/aayushpokhrel1/wipboard"
-Repository = "https://github.com/aayushpokhrel1/wipboard"
-Issues = "https://github.com/aayushpokhrel1/wipboard/issues"
+Homepage = "https://github.com/enamelvault/wipboard"
+Repository = "https://github.com/enamelvault/wipboard"
+Issues = "https://github.com/enamelvault/wipboard/issues"
 
 [project.scripts]
 wipboard = "wipboard:main"
